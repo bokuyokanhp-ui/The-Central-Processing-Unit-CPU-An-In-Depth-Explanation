@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU（中央演算処理装置） 徹底解説</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 120px 20px 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            margin-top: 0;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        details {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        summary {
+            font-weight: bold;
+            padding: 15px 20px;
+            cursor: pointer;
+            outline: none;
+            list-style: none;
+            display: block;
+            position: relative;
+            font-size: 1.1em;
+            color: #34495e;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary::after {
+            content: '+';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            color: #3498db;
+            transition: transform 0.2s;
+        }
+        details[open] summary::after {
+            content: '-';
+            transform: translateY(-50%) rotate(0deg);
+        }
+        .content {
+            padding: 10px 20px 20px;
+            border-top: 1px solid #eee;
+        }
+        .content h3 {
+            color: #34495e;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        .content ul {
+            list-style-type: disc;
+            margin-left: 20px;
+            padding: 0;
+        }
+        .content ol {
+            list-style-type: decimal;
+            margin-left: 20px;
+            padding: 0;
+        }
+        .content li {
+            margin-bottom: 8px;
+        }
+        .code-block-container {
+            position: relative;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        pre {
+            background-color: #eee;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            padding-right: 50px;
+        }
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background-color: #e9e9e9;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .copy-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        .copy-button:hover {
+            opacity: 1;
+        }
+        .copy-button:active {
+            background-color: #2980b9;
+        }
+        .term-popup {
+            cursor: help;
+            border-bottom: 1px dotted #007bff;
+        }
+        .popup-window {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            max-width: 400px;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        .popup-window h4 {
+            margin-top: 0;
+            color: #34495e;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .popup-window .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: #888;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .note {
+            background-color: #e8f5e9;
+            border-left: 5px solid #4CAF50;
+            padding: 10px 15px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .warning {
+            background-color: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 10px 15px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .math-block {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        /* ティッカー用スタイル */
+        .ticker-container {
+            width: 100%;
+            overflow: hidden;
+            background-color: #e0f2f7;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 900px;
+            z-index: 990;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            height: 60px;
+        }
+        .ticker-wrap {
+            flex-grow: 1;
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: ticker 100s linear infinite;
+        }
+        .ticker-item {
+            display: inline-block;
+            margin-right: 30px;
+            font-size: 0.95em;
+            color: #2c3e50;
+        }
+
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* ハンバーガーメニューとサイドナビゲーション */
+        .sidenav {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            background-color: #111;
+            overflow-x: hidden;
+            transition: 0.5s;
+            padding-top: 60px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+        }
+
+        .sidenav a {
+            padding: 8px 8px 8px 32px;
+            text-decoration: none;
+            font-size: 20px;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidenav a:hover {
+            color: #f1f1f1;
+        }
+
+        .sidenav .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+
+        @media screen and (max-height: 450px) {
+            .sidenav {padding-top: 15px;}
+            .sidenav a {font-size: 18px;}
+        }
+        
+        .cisc-risc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .cisc-risc-table th, .cisc-risc-table td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: left;
+        }
+        .cisc-risc-table th {
+            background-color: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+        .cisc-risc-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .cisc-risc-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        .cisc-risc-table strong {
+            color: #2c3e50;
+        }
+        .cisc-risc-table ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .cisc-risc-table li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="tickerContainer" class="ticker-container">
+        <div id="tickerWrap" class="ticker-wrap">
+        </div>
+    </div>
+
+    <div id="mySidenav" class="sidenav">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+        <a href="#section-intro">CPUとは？</a>
+        <a href="#section-mechanism">CPUの仕組み</a>
+        <a href="#section-components">主要な構成要素</a>
+        <a href="#section-performance">性能を測る指標</a>
+        <a href="#section-cores">コアとスレッド</a>
+        <a href="#section-arch">CPUアーキテクチャとは？</a>
+        <a href="#section-cisc-risc">CISCとRISCの違い</a>
+        <a href="#section-major-arch-history">CPUアーキテクチャの歴史</a>
+        <a href="#section-moore">ムーアの法則</a>
+        <a href="#section-cooling-history">CPU冷却技術の歴史</a>
+        <a href="#section-transistor">CPUとトランジスタ</a>
+        <a href="#section-transistor-history">トランジスタ微細化の歴史</a>
+        <a href="#section-history">CPUの歴史</a>
+        <a href="#section-types">CPUの種類と用途</a>
+        <a href="#section-math">クロックと命令数</a>
+        <a href="#section-faq">よくある質問（FAQ）</a>
+    </div>
+
+    <h1>CPU（中央演算処理装置） 徹底解説</h1>
+
+    <p>CPUは、コンピュータの頭脳としてすべての計算処理を担う非常に重要な半導体チップです。このページでは、CPUの基本的な仕組みから、その性能を測る指標、進化の歴史までを詳しく解説します。</p>
+
+    <h2 id="section-intro">CPUとは？</h2>
+    <details>
+        <summary>CPU（中央演算処理装置）とは？</summary>
+        <div class="content">
+            <p><strong>CPU（Central Processing Unit）</strong>は、コンピュータのハードウェアやソフトウェアからの命令を解釈し、実行する中心的な電子回路です。日本語では「中央演算処理装置」と呼ばれます。まるで人間の「脳」のように、コンピュータ全体の動作を制御し、あらゆる計算処理を高速に行います。</p>
+            <ul>
+                <li><strong>コンピュータの頭脳:</strong> OS、アプリケーション、ゲームなど、あらゆるプログラムがCPUの指示によって動作しています。</li>
+                <li><strong>高速な計算能力:</strong> 膨大な数の演算を1秒間に何十億回もこなすことができます。</li>
+                <li><strong>進化の歴史:</strong> 性能は年々向上しており、ムーアの法則に代表されるように、その集積度は飛躍的に増大しました。</li>
+            </ul>
+        </div>
+    </details>
+
+    <h2 id="section-mechanism">CPUの仕組み</h2>
+    <details>
+        <summary>CPUはどのようにして命令を実行する？</summary>
+        <div class="content">
+            <p>CPUは、プログラムの命令を一つずつ読み込み、実行するというサイクルを繰り返しています。そのプロセスは、主に以下の3つのステップに分けられます。</p>
+            <ol>
+                <li><strong>フェッチ（Fetch）:</strong> メモリから実行すべき命令を読み出します。</li>
+                <li><strong>デコード（Decode）:</strong> 読み出した命令を、CPUが理解できる形（電気信号）に変換します。</li>
+                <li><strong>実行（Execute）:</strong> デコードされた命令に基づき、演算やデータ転送などの処理を行います。</li>
+            </ol>
+            
+            <h3>CPUの内部構造と処理の流れ</h3>
+            <p>
+                CPUの内部は、これらの処理を効率的に行うために、複数のブロックに分かれています。
+            </p>
+            <ul>
+                <li><strong>制御装置（Control Unit）:</strong> フェッチとデコードを担当し、各装置に命令を実行させるための信号を送ります。</li>
+                <li><strong>演算装置（Arithmetic Logic Unit, ALU）:</strong> 算術演算（足し算、引き算など）や論理演算（AND, ORなど）を実行する部分です。</li>
+                <li><strong>レジスタ（Registers）:</strong> CPU内部にある非常に高速な記憶領域です。現在実行中の命令やデータを一時的に保持します。</li>
+            </ul>
+
+            <p class="note">
+                これらの処理を少しでも高速化するため、現代のCPUでは複数の命令を同時に実行する「パイプライン処理」や、予測実行など、様々な技術が導入されています。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-components">CPUの主要な構成要素</h2>
+    <details>
+        <summary>CPUを構成する主な部品は？</summary>
+        <div class="content">
+            <p>CPUは非常に複雑な構造をしていますが、特に重要な構成要素は以下の通りです。</p>
+            <ul>
+                <li>
+                    <strong>コア（Core）:</strong>
+                    CPUの心臓部であり、命令を実行する演算装置です。初期のCPUは1つのコアしかありませんでしたが、現在は複数のコアを持つ**マルチコアCPU**が主流です。
+                </li>
+                <li>
+                    <strong>キャッシュメモリ（Cache Memory）:</strong>
+                    CPUとメインメモリ（RAM）の間にある高速な記憶領域です。頻繁にアクセスするデータを一時的に保存し、メインメモリへのアクセス回数を減らすことで処理を高速化します。階層構造になっており、L1、L2、L3キャッシュなどがあります。
+                </li>
+                <li>
+                    <strong>バス（Bus）:</strong>
+                    CPUと他の部品（メモリ、GPUなど）の間でデータをやり取りするための通路です。データの転送速度が性能に影響します。
+                </li>
+                <li>
+                    <strong>ヒートスプレッダ（Heat Spreader）:</strong>
+                    CPUチップから発生した熱を効率よく冷却ファンやヒートシンクに伝えるための金属製の蓋です。
+                </li>
+            </ul>
+            <p>これらの部品が連携して動作することで、CPUは膨大な量の情報を高速に処理し、コンピュータを動かしています。</p>
+        </div>
+    </details>
+
+    <h2 id="section-performance">性能を測る指標</h2>
+    <details>
+        <summary>CPUの性能はどう見ればいい？</summary>
+        <div class="content">
+            <p>CPUの性能は一つの指標だけでは測れませんが、主に以下の要素が重要視されます。</p>
+            <ul>
+                <li>
+                    <strong>クロック周波数（Clock Speed）:</strong>
+                    CPUが1秒間に何回、命令を処理できるかを示す値です。単位はギガヘルツ（GHz）で表され、数値が高いほど高速に処理できます。
+                </li>
+                <li>
+                    <strong>コア数（Core Count）:</strong>
+                    CPUの「頭脳」の数です。コア数が多いほど、複数のタスクを同時に並行処理する能力（マルチタスク性能）が向上します。
+                </li>
+                <li>
+                    <strong>スレッド数（Thread Count）:</strong>
+                    一つのコアが同時に処理できるタスクの数です。Intelの「ハイパースレッディング」やAMDの「SMT」のように、仮想的にコアを増やす技術で向上します。
+                </li>
+                <li>
+                    <strong>キャッシュ容量（Cache Size）:</strong>
+                    キャッシュメモリの容量が大きければ、メインメモリへのアクセスが減り、処理が高速化します。
+                </li>
+            </ul>
+        </div>
+    </details>
+
+    <h2 id="section-cores">コアとスレッド</h2>
+    <details>
+        <summary>マルチコア、マルチスレッドとは？</summary>
+        <div class="content">
+            <p>現代のCPUを理解する上で、コアとスレッドは不可欠な概念です。これらは、CPUが一度に複数のタスクを処理する能力を高めるための技術です。</p>
+            <ul>
+                <li>
+                    <strong>シングルコア vs. マルチコア:</strong><br>
+                    <strong>シングルコア</strong>は、一つのコアで全ての処理を順番に行います。一方、<strong>マルチコア</strong>は、複数のコアが同時に異なる処理を実行できるため、複数のアプリケーションをスムーズに動かすことができます。
+                </li>
+                <li>
+                    <strong>マルチスレッド:</strong><br>
+                    <strong>スレッド</strong>は、CPUが処理する最小単位の命令の流れです。多くのマルチコアCPUは、一つのコアで複数のスレッドを同時に処理する**マルチスレッディング技術**を持っています。これにより、一つのコアの能力を最大限に引き出し、処理効率を向上させます。
+                </li>
+            </ul>
+            <p class="note">
+                例えるなら、コアは「料理人」、スレッドは「料理人が同時に作れる料理の数」です。マルチコアは「複数の料理人を雇う」ことで、マルチスレッドは「一人の料理人が複数の料理を同時進行で作るスキルを身につける」ことに相当します。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-arch">CPUアーキテクチャとは？</h2>
+    <details>
+        <summary>CPUアーキテクチャの基本概念</summary>
+        <div class="content">
+            <p><strong>CPUアーキテクチャ（CPU Architecture）</strong>とは、CPUの基本的な設計思想や、ソフトウェアとの間でやり取りされる命令の形式（命令セット）を定めたものです。同じアーキテクチャを持つCPUは、同じ命令セットで動作するソフトウェアを実行できます。異なるアーキテクチャでは、同じソフトウェアをそのまま実行することはできません。</p>
+            <h3>命令セット（Instruction Set Architecture, ISA）</h3>
+            <p>
+                ISAは、CPUが理解できる命令の種類と形式を定義したものです。コンピュータのプログラムは、この命令セットに従って記述されることで、CPUが理解できる形になります。
+            </p>
+            <ul>
+                <li>
+                    <strong>CISC (Complex Instruction Set Computer):</strong><br>
+                    一つの命令で複雑な処理を実行できるように設計されています。命令の数が多く、複雑な命令を効率的に実行できます。主に<strong>x86-64アーキテクチャ</strong>に採用されています。
+                </li>
+                <li>
+                    <strong>RISC (Reduced Instruction Set Computer):</strong><br>
+                    単純で基本的な命令を多数用意し、それらを組み合わせて複雑な処理を実行します。命令が単純なため、CPUの設計が簡単で、高速なパイプライン処理に向いています。主に<strong>ARMアーキテクチャ</strong>に採用されています。
+                </li>
+            </ul>
+        </div>
+    </details>
+
+    <h2 id="section-cisc-risc">CISCとRISCの違いを徹底比較</h2>
+    <details>
+        <summary>CISCとRISCの設計思想と特徴</summary>
+        <div class="content">
+            <p>
+                CISCとRISCは、CPUが命令をどのように実行するかという、根本的な設計思想が対照的です。それぞれの頭文字がその特徴をよく表しています。
+            </p>
+            <ul>
+                <li><strong>CISC:</strong> **Complex** Instruction Set Computer（複合命令セットコンピュータ）</li>
+                <li><strong>RISC:</strong> **Reduced** Instruction Set Computer（縮小命令セットコンピュータ）</li>
+            </ul>
+            
+            <p class="note">
+                例えるなら、CISCは「多機能な万能ナイフ」、RISCは「専門的な複数の調理器具セット」です。万能ナイフは1つで複数の役割を果たしますが、細かな作業には向かないかもしれません。一方、調理器具セットは、それぞれの道具が特定の役割に特化しているため、作業全体としてはより速く、効率的に進められる可能性があります。
+            </p>
+
+            <table class="cisc-risc-table">
+                <thead>
+                    <tr>
+                        <th>項目</th>
+                        <th>CISCの特徴</th>
+                        <th>RISCの特徴</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>命令セット</strong></td>
+                        <td>
+                            <ul>
+                                <li><strong>複雑</strong>で命令の種類が多い。</li>
+                                <li>一つの命令で<strong>複数の処理</strong>を同時に実行できる。</li>
+                                <li>例: `ADD A, B`（メモリにあるAとBを足して、結果をAに格納）</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li><strong>単純</strong>で命令の種類が少ない。</li>
+                                <li>一つの命令が<strong>一つの処理</strong>のみを実行する。</li>
+                                <li>例: `LOAD A` → `LOAD B` → `ADD` → `STORE C` のように、複数の命令を組み合わせる。</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>プログラムのサイズ</strong></td>
+                        <td>
+                            <ul>
+                                <li>複雑な命令を使うため、プログラムのコードは<strong>短く</strong>なる。</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>命令を組み合わせる必要があるため、プログラムのコードは<strong>長く</strong>なる。</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>制御方式</strong></td>
+                        <td>
+                            <ul>
+                                <li>複雑な命令を解釈するため、CPU内部に**マイクロコード**というプログラムを持つ。</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>命令が単純なため、ハードウェア回路（**ワイヤードロジック**）で直接実行できる。</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>処理速度</strong></td>
+                        <td>
+                            <ul>
+                                <li>命令ごとに実行時間が異なるため、処理速度が遅くなることがある。</li>
+                                <li>パイプライン処理が難しく、高速化の障壁になる。</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>命令が単純なため、ほとんどの命令を**1クロック**で実行できる。</li>
+                                <li>パイプライン処理が容易で、高速化に向いている。</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>開発と製造</strong></td>
+                        <td>
+                            <ul>
+                                <li>複雑な命令セットのため、CPUの設計・製造が難しい。</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>命令セットが単純なため、CPUの設計・製造が比較的容易。</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>主な例</strong></td>
+                        <td>
+                            <ul>
+                                <li><strong>x86-64</strong> (Intel Core, AMD Ryzen)</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li><strong>ARM</strong> (Apple Mシリーズ, Snapdragon)</li>
+                                <li><strong>RISC-V</strong>, **PowerPC**</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <p class="warning">
+                初期のコンピュータでは、メモリが非常に高価だったため、コードサイズを短くできるCISCが有利でした。しかし、パイプライン処理などの技術が進化した現代では、命令が単純で高速に処理できるRISCが、特にモバイル機器で優位に立っています。
+            </p>
+            <p>
+                現在では、CISCもRISCの技術（パイプライン処理など）を取り入れたり、RISCも性能向上のために命令数を増やしたりしており、両者の違いは以前ほど明確ではなくなっています。
+            </p>
+        </div>
+    </details>
+    
+    <h2 id="section-major-arch-history">CPUアーキテクチャの歴史</h2>
+    <details>
+        <summary>黎明期から現代までの主要な流れ</summary>
+        <div class="content">
+            <p>CPUアーキテクチャの歴史は、CISCとRISCの思想のぶつかり合いと、それぞれの時代の要件に合わせた進化の歴史です。</p>
+
+            <h3>黎明期（1970年代～1980年代）</h3>
+            <p>
+                この時代は、各メーカーが独自のアーキテクチャを開発し、激しい競争を繰り広げていました。
+            </p>
+            <ul>
+                <li>
+                    <strong>Intel 8086 / x86:</strong><br>
+                    CISCアーキテクチャの代表格。IBM PCに採用されたことで、PC市場のデファクトスタンダード（事実上の標準）となり、今日のx86-64アーキテクチャの基礎を築きました。
+                </li>
+                <li>
+                    <strong>VAX（DEC社）:</strong><br>
+                    当時非常に強力な命令セットを持つCISCアーキテクチャでした。ミニコンピュータ市場で広く使われましたが、複雑さゆえにRISCの波に押されていきました。
+                </li>
+                <li>
+                    <strong>初期のRISCアーキテクチャ:</strong><br>
+                    バークレー大学やスタンフォード大学で、単純な命令セットで高速化を目指すRISCの概念が提唱されました。<strong>MIPS</strong>や<strong>SPARC</strong>といったアーキテクチャが商用化され、ワークステーション市場で存在感を示しました。
+                </li>
+            </ul>
+
+            <h3>PC市場の標準化とRISCの台頭（1990年代～2000年代）</h3>
+            <p>
+                PC市場が拡大し、Intelのx86アーキテクチャが圧倒的なシェアを確立しました。一方で、省電力性能が求められる新しい分野でRISCアーキテクチャが台頭し始めます。
+            </p>
+            <ul>
+                <li>
+                    <strong>x86-64アーキテクチャ:</strong><br>
+                    IntelとAMDによって64ビット化され、今日のPCやサーバーの主流となりました。互換性を維持しつつ、性能を向上させています。
+                </li>
+                <li>
+                    <strong>PowerPC（IBM, Motorola, Apple）:</strong><br>
+                    Macintoshに採用され、一時期はx86と並び立つ存在でした。高い並列処理性能を持ち、ゲーム機（Wii、PS3）やスーパーコンピュータ、組み込みシステムで生き残りました。
+                </li>
+                <li>
+                    <strong>ARMアーキテクチャ:</strong><br>
+                    ARM社が開発した、モバイル機器に特化したRISCアーキテクチャ。省電力性能の高さから、携帯電話、スマートフォン、タブレットの普及とともに市場を席巻しました。
+                </li>
+            </ul>
+            
+            <h3>現代と未来のアーキテクチャ（2010年代～現在）</h3>
+            <p>
+                x86とARMが市場を二分する中、新しい波が生まれています。
+            </p>
+            <ul>
+                <li>
+                    <strong>RISC-Vアーキテクチャ:</strong><br>
+                    カリフォルニア大学バークレー校で開発された、**オープンソース**の命令セットです。ロイヤリティフリーであること、高い拡張性から、特定の企業に依存しない新しいエコシステムを形成しつつあります。IoTデバイスからサーバーまで、幅広い分野での採用が期待されています。
+                </li>
+                <li>
+                    <strong>ハイブリッド・アーキテクチャ:</strong><br>
+                    Intelの最新世代CPUのように、高性能な「Pコア」と電力効率の高い「Eコア」を組み合わせる**ハイブリッド**設計が主流になりつつあります。これは、消費電力と性能のバランスを最適化する現代的なアプローチです。
+                </li>
+            </ul>
+            <p class="note">
+                各アーキテクチャは、それぞれの強みを活かしながら、PC、モバイル、サーバー、組み込み機器といった様々な分野で進化を続けています。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-moore">ムーアの法則</h2>
+    <details>
+        <summary>ムーアの法則とは？</summary>
+        <div class="content">
+            <p><strong>ムーアの法則（Moore's Law）</strong>は、インテル社の共同創業者であるゴードン・ムーアが1965年に提唱した、半導体の性能に関する経験則です。半導体チップ上に集積されるトランジスタの数は、約2年ごとに2倍になるというものです。</p>
+
+            <h3>法則の内容と背景</h3>
+            <ul>
+                <li>
+                    <strong>法則の定義:</strong><br>
+                    ムーアは、半導体チップのコストが最小となるチップ上のトランジスタ数が、毎年約2倍に増えていくと予測しました。その後、1975年に予測を「2年ごとに2倍」に修正しました。
+                </li>
+                <li>
+                    <strong>技術の推進力:</strong><br>
+                    この法則は単なる予測にとどまらず、半導体業界全体の目標となり、研究開発の強力な推進力となりました。企業は、このペースで性能を向上させるために、積極的に技術投資を行ってきました。
+                </li>
+            </ul>
+            <p class="warning">
+                この法則が約50年もの間、コンピュータの性能向上を支えてきたことで、私たちが使うパソコン、スマートフォン、そしてサーバーの性能が飛躍的に進化しました。しかし、近年では物理的な限界が近づき、そのペースは鈍化しつつあります。
+            </p>
+
+            <h3>ムーアの法則の限界とポスト・ムーア時代</h3>
+            <p>
+                半導体の製造技術がナノメートル（10億分の1メートル）レベルに達したことで、以下のような物理的な限界に直面しています。
+            </p>
+            <ul>
+                <li>
+                    <strong>原子レベルの壁:</strong><br>
+                    トランジスタのサイズが原子レベルに近づき、電気信号の漏れ（リーク電流）などの問題が発生しています。
+                </li>
+                <li>
+                    <strong>発熱と消費電力:</strong><br>
+                    集積度が増すほど、発熱も増大し、効率的な冷却が困難になります。消費電力も増えるため、モバイル機器などでは大きな課題となります。
+                </li>
+            </ul>
+            <p class="note">
+                ムーアの法則の限界を乗り越えるため、半導体業界は「**ポスト・ムーア時代**」へと移行しています。複数のコアを搭載するマルチコア化、3次元的に積み重ねる3D構造、高性能な半導体をタイル状に並べるチップレット技術など、新しいアプローチで性能向上を目指しています。
+            </p>
+        </div>
+    </details>
+    
+    <h2 id="section-cooling-history">CPU冷却技術の歴史</h2>
+    <details>
+        <summary>CPUはどのように冷やされてきた？</summary>
+        <div class="content">
+            <p>CPUが進化し、性能が向上するにつれて、より効率的な冷却技術が不可欠になりました。冷却技術の歴史は、CPUの進化と密接に関わっています。</p>
+
+            <h3>初期の冷却（1980年代～1990年代）</h3>
+            <ul>
+                <li>
+                    <strong>自然空冷:</strong><br>
+                    初期のCPUは発熱量が少なく、特別に冷却する必要はありませんでした。チップ自体が持つ表面積や、マザーボード上の放熱機構だけで十分でした。
+                </li>
+                <li>
+                    <strong>ヒートシンクの登場:</strong><br>
+                    CPUの性能が上がり発熱が増え始めると、アルミニウム製の**ヒートシンク**（放熱板）が使われるようになりました。これは、CPUから熱を吸い取り、空気中に放出する役割を果たします。
+                </li>
+            </ul>
+
+            <h3>空冷ファンの時代（1990年代後半～2000年代）</h3>
+            <ul>
+                <li>
+                    <strong>ヒートシンク＋ファンの組み合わせ:</strong><br>
+                    Pentium IIIやAMD Athlonなど、CPUのクロック周波数が1GHzを超える時代になると、ヒートシンクだけでは冷却が追いつかなくなりました。そこで、ヒートシンクに**冷却ファン**を取り付け、強制的に空気を送ることで放熱効果を高める「**空冷式クーラー**」が主流になりました。
+                </li>
+                <li>
+                    <strong>ヒートパイプの導入:</strong><br>
+                    さらに性能が向上すると、熱伝導率の高い銅製のヒートパイプをヒートシンクに組み込むことで、熱を効率的に拡散させる技術が一般的になりました。
+                </li>
+            </ul>
+
+            <h3>液冷・水冷の普及と多様化（2010年代～現在）</h3>
+            <ul>
+                <li>
+                    <strong>オールインワン型水冷（AIO）:</strong><br>
+                    空冷の限界が議論される中、高性能CPU向けに**水冷式クーラー**が登場しました。初期は自作が主流でしたが、ポンプ・ラジエーター・ファンが一体となった「**オールインワン（AIO）**」型が普及し、手軽に高性能な冷却が可能になりました。
+                </li>
+                <li>
+                    <strong>特殊な冷却:</strong><br>
+                    さらに高い冷却性能を求めるエンスージアストやデータセンター向けには、ペルチェ素子を使った電子冷却、液体窒素を使った極低温冷却、さらにはオイルに浸す液浸冷却など、様々な特殊な冷却技術が開発されています。
+                </li>
+            </ul>
+            <p class="note">
+                冷却技術は、CPUの性能向上を支える上で不可欠な要素です。CPUの進化と並行して、その発熱量をいかに効率的に抑えるかという挑戦は続いています。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-transistor">CPUとトランジスタ</h2>
+    <details>
+        <summary>CPUの最小単位、トランジスタとは？</summary>
+        <div class="content">
+            <p>
+                <strong>トランジスタ（Transistor）</strong>は、CPUを含むあらゆる電子機器の基礎となる、半導体でできた非常に小さな電子部品です。その最も基本的な役割は、電気信号の「スイッチ」として機能することです。
+            </p>
+            
+            <h3>トランジスタの役割と重要性</h3>
+            <ul>
+                <li>
+                    <strong>スイッチとしての機能:</strong><br>
+                    トランジスタは、特定の電圧が加わると電流を流し、電圧が加わらないと電流を止めるという、ON/OFFのスイッチング動作を行います。このON/OFFの状態を、コンピュータが理解できる2進数の「1」と「0」に対応させ、論理演算を行います。
+                </li>
+                <li>
+                    <strong>CPUの構成要素:</strong><br>
+                    CPUは、この無数のトランジスタを組み合わせて作られた複雑な回路です。数百万個、数十億個ものトランジスタが、論理回路（AND回路やOR回路など）を構成し、複雑な計算やデータ処理を実行しています。
+                </li>
+            </ul>
+            <p class="warning">
+                現代のCPUには、**数十億個から百億個以上**ものトランジスタが搭載されています。例えば、AppleのM2 Ultraチップには、約1,340億個のトランジスタが使われています。
+            </p>
+
+            <h3>トランジスタの微細化と性能向上</h3>
+            <p>
+                CPUの性能向上の歴史は、トランジスタをいかに小さく、より多く集積するかという**微細化**の歴史でもあります。
+            </p>
+            <ul>
+                <li>
+                    <strong>集積度の向上:</strong><br>
+                    トランジスタを小さくすることで、同じ面積のチップにより多くのトランジスタを詰め込むことができます。これにより、より複雑で高性能な回路を構築でき、同時に消費電力も抑えることができます。これは、**ムーアの法則**の根幹をなす技術です。
+                </li>
+                <li>
+                    <strong>処理速度の向上:</strong><br>
+                    トランジスタが小さくなると、信号が移動する距離も短くなるため、処理速度（クロック周波数）を上げることができます。
+                </li>
+            </ul>
+            <p class="note">
+                トランジスタの微細化は物理的な限界に近づいており、現在は新しい素材や、3D構造のトランジスタ（FinFETなど）を導入することで、さらなる性能向上を目指しています。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-transistor-history">トランジスタ微細化の歴史</h2>
+    <details>
+        <summary>プロセスルールと構造の進化</summary>
+        <div class="content">
+            <p>
+                トランジスタの微細化は、半導体製造における**プロセスルール（製造プロセス）**の進化によって実現されてきました。プロセスルールは、チップ上の回路の最小線幅を示す指標で、ナノメートル（nm）単位で表されます。この数値が小さいほど、より多くのトランジスタをチップ上に集積できます。
+            </p>
+
+            <h3>平面トランジスタ（プレーナ型）の時代</h3>
+            <ul>
+                <li>
+                    <strong>90nm（2003年頃）～32nm（2009年頃）:</strong><br>
+                    この時代まで、トランジスタはチップの表面に平面的に形成されていました（**プレーナ型**）。微細化が進むにつれて、トランジスタのON/OFFが不安定になったり、不要な電流が漏れてしまう（リーク電流）などの問題が顕在化しました。
+                </li>
+            </ul>
+
+            <h3>3Dトランジスタ（FinFET）の登場</h3>
+            <ul>
+                <li>
+                    <strong>22nm（2011年頃）:</strong><br>
+                    インテルが世界で初めて、3次元的な構造を持つ**FinFET（フィンフェット）**を実用化しました。従来の平面的な構造から、魚の背びれ（Fin）のような立体的な構造にすることで、ゲートが電流を制御する面積を増やし、リーク電流を劇的に減らすことに成功しました。これにより、さらなる微細化と高性能化が可能になりました。
+                </li>
+            </ul>
+            
+            <h3>次世代技術GAAFETと物理的限界の克服</h3>
+            <p>
+                FinFET技術も物理的な限界に近づく中、より微細なプロセスルールへの移行が進んでいます。FinFETでは、3つの面でしか電流を制御できませんでしたが、さらに優れた制御を行うため、新たな構造が求められました。
+            </p>
+            <ul>
+                <li>
+                    <strong>GAAFET（Gate-All-Around FET）:</strong><br>
+                    <strong>GAAFET</strong>は、ゲートがチャネル（電流が流れる部分）を**360度、全方向から取り囲む**構造を持つ次世代のトランジスタです。これにより、電流の制御がより正確になり、リーク電流をさらに効果的に抑制することができます。また、チャネルをナノシートと呼ばれる複数の薄い層にすることで、消費電力を抑えつつ、高速なスイッチング動作が可能になります。
+                </li>
+                <li>
+                    <strong>主要メーカーの導入:</strong><br>
+                    この技術は、Samsungが3nmプロセスから「MBCFET（Multi-Bridge Channel FET）」として、TSMCやIntelも同様の技術を導入し、次世代の半導体製造の主流になると見られています。
+                </li>
+            </ul>
+            <p class="note">
+                GAAFETは、ムーアの法則の限界をさらに押し広げ、今後のAIやデータセンター、モバイル機器の性能向上に不可欠な技術です。
+            </p>
+            <p class="warning">
+                プロセスルールは、技術的な進化の指標として重要ですが、現在ではメーカーごとに名称の定義が異なっており、単純に数値だけで性能を比較することは難しくなっています。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-history">CPUの歴史</h2>
+    <details>
+        <summary>CPUはどのように進化してきた？</summary>
+        <div class="content">
+            <p>CPUの歴史は、その性能と集積度が指数関数的に向上してきた歴史そのものです。</p>
+            <h3>初期のCPU（1970年代～1980年代）</h3>
+            <ul>
+                <li>
+                    <strong>Intel 4004 (1971年):</strong><br>
+                    世界初の商用マイクロプロセッサ。電卓のために開発され、4ビットという非常に小さなデータ幅で動作しました。
+                </li>
+                <li>
+                    <strong>Intel 8086 (1978年):</strong><br>
+                    IBM PCに採用され、その後のPCの標準的なアーキテクチャの基礎を築きました。
+                </li>
+            </ul>
+            <h3>マルチコア時代の到来（2000年代～）</h3>
+            <ul>
+                <li>
+                    <strong>ムーアの法則の限界:</strong><br>
+                    CPUのクロック周波数をひたすら上げるだけでは、消費電力と発熱の問題が顕在化。この頃から、クロックを無理に上げず、複数のコアを搭載する**マルチコア化**が主流となりました。
+                </li>
+            </ul>
+            <h3>現代のCPUと未来（2010年代～）</h3>
+            <ul>
+                <li>
+                    <strong>異種混合（ハイブリッド）アーキテクチャ:</strong><br>
+                    Intelの「Alder Lake」世代以降のように、高性能コアと高効率コアを組み合わせ、用途に応じて使い分けることで電力効率を高める技術が実用化されています。
+                </li>
+                <li>
+                    <strong>ARMアーキテクチャの台頭:</strong><br>
+                    スマートフォンやタブレットで培われたARMベースのCPUが、Apple Mシリーズのように高性能・高効率でPC市場にも進出しています。
+                </li>
+            </ul>
+        </div>
+    </details>
+
+    <h2 id="section-types">CPUの種類と用途</h2>
+    <details>
+        <summary>どんなCPUがどんな用途に使われる？</summary>
+        <div class="content">
+            <p>CPUは、その性能と電力効率に応じて、様々なデバイスに使い分けられています。</p>
+            <ul>
+                <li>
+                    <strong>デスクトップPC・サーバー向け:</strong><br>
+                    Intel Core iシリーズ、AMD Ryzenシリーズ。高いクロック周波数と多数のコアを持ち、ゲームや動画編集、データセンターでの高速な計算処理に適しています。
+                </li>
+                <li>
+                    <strong>ノートPC向け:</strong><br>
+                    Intel Core iシリーズ（U, P, Hなど）、AMD Ryzenシリーズ（U, Hなど）。電力効率を重視して設計されており、バッテリー駆動での長時間使用に適しています。
+                </li>
+                <li>
+                    <strong>スマートフォン・タブレット向け:</strong><br>
+                    Apple Aシリーズ、Qualcomm Snapdragonなど。ARMアーキテクチャが主流で、極めて高い電力効率と処理能力を両立させています。
+                </li>
+                <li>
+                    <strong>組み込みシステム向け:</strong><br>
+                    家電製品や自動車など、特定のタスクに特化したCPU。低消費電力で安定して動作することが最優先されます。
+                </li>
+            </ul>
+        </div>
+    </details>
+
+    <h2 id="section-math">クロックと命令数</h2>
+    <details>
+        <summary>CPUの処理速度の数学的な考え方</summary>
+        <div class="content">
+            <p>
+                CPUの処理速度は、クロック周波数だけでは決まりません。一つの命令を実行するのに必要なクロック数と、1秒あたりの命令実行数も重要です。
+            </p>
+            
+            <h4>CPIとIPC</h4>
+            <div class="math-block">
+                $$CPU\性能 = クロック周波数 \times IPC$$
+            </div>
+            <ul>
+                <li>
+                    <strong>CPI (Cycles Per Instruction)</strong>: 1つの命令を実行するのに必要なクロック数。この値が小さいほど効率が良い。
+                </li>
+                <li>
+                    <strong>IPC (Instructions Per Cycle)</strong>: 1クロックあたりに実行できる命令数。**CPIの逆数**であり、この値が高いほど効率が良い。
+                </li>
+            </ul>
+            <p class="warning">
+                CPUの性能は、単にクロック周波数が高いだけでなく、1クロックでより多くの命令を処理できる**IPCの高さ**も非常に重要です。このIPCを向上させるために、CPUメーカーは日々、内部構造の最適化や新しい技術開発を行っています。
+            </p>
+            
+            <p class="note">
+                例えば、クロック周波数が3.0GHzでIPCが1.5のCPUは、$3.0 \times 1.5 = 4.5$という相対的な性能指標を持つと考えることができます。単純にクロックが高いだけでなく、IPCも高めることで、CPUは飛躍的に性能を向上させてきました。
+            </p>
+        </div>
+    </details>
+
+    <h2 id="section-faq">よくある質問（FAQ）</h2>
+    <details>
+        <summary>Q1: CPUはなぜ熱くなるのですか？</summary>
+        <div class="content">
+            <p>A1: CPUは、内部のトランジスタがオン・オフを高速で切り替えることで処理を行っています。この電気信号の切り替え時に抵抗が生じ、熱が発生します。処理量が増えるほど発熱量も増えるため、効率的な冷却システムが不可欠です。</p>
+        </div>
+    </details>
+
+    <details>
+        <summary>Q2: IntelとAMD、どちらを選べばいいですか？</summary>
+        <div class="content">
+            <p>A2: どちらのCPUにも強みがあります。一般的に、ゲームやクリエイティブ作業など特定の高負荷なタスクにはIntel、多くの作業を並行して行うマルチタスクにはAMD Ryzenが強みを発揮することが多いですが、両社の競争によって性能差は常に変動しています。用途や予算に合わせて、最新の情報を参考に比較検討するのが良いでしょう。</p>
+        </div>
+    </details>
+
+    <details>
+        <summary>Q3: CPUの世代とは何ですか？</summary>
+        <div class="content">
+            <p>A3: CPUの世代は、新しい技術や設計を取り入れた製品の区分のことで、通常はナンバリングで示されます（例: Intel Core i7-13700の「13」）。新しい世代になるほど、クロック周波数の向上や、IPCの改善、電力効率の向上など、様々な面で性能が進化しています。</p>
+        </div>
+    </details>
+
+    <div id="popupWindow" class="popup-window">
+        <button class="close-button" onclick="closePopup()">&times;</button>
+        <h4 id="popupTitle"></h4>
+        <p id="popupContent"></p>
+    </div>
+    <div id="overlay" class="overlay" onclick="closePopup()"></div>
+
+    <script>
+        const onePointMemos = [
+            '💡 CPUはコンピュータの頭脳！',
+            '💡 日本語では中央演算処理装置！',
+            '💡 命令を読み込み、解釈、実行する！',
+            '💡 処理の流れはフェッチ・デコード・実行！',
+            '💡 制御装置がCPU全体を制御！',
+            '💡 演算装置（ALU）が計算を担当！',
+            '💡 レジスタは超高速な記憶領域！',
+            '💡 クロック周波数が高いほど高速！',
+            '💡 クロックの単位はGHz（ギガヘルツ）！',
+            '💡 マルチコアは複数の頭脳を持つこと！',
+            '💡 スレッドは同時処理できるタスクの数！',
+            '💡 マルチタスクにはコア数・スレッド数が重要！',
+            '💡 キャッシュメモリで処理を高速化！',
+            '💡 L1、L2、L3の階層構造になっている！',
+            '💡 サーバーCPUは多コア・多スレッド！',
+            '💡 ノートPC用は省電力重視！',
+            '💡 スマホはARMアーキテクチャが主流！',
+            '💡 昔のCPUはシングルコアだった！',
+            '💡 ムーアの法則は集積度の指標！',
+            '💡 CPUは熱を持つので冷却が必須！',
+            '💡 世代が新しいほど性能が向上！',
+            '💡 IPCが高いほど効率が良い！',
+            '💡 異種混合（ハイブリッド）コアがトレンド！',
+            '💡 IntelとAMDが二大メーカー！',
+            '💡 冷却にはヒートシンクやファンを使う！',
+            '💡 バスはCPUと部品をつなぐ通路！',
+            '💡 CPUアーキテクチャはCPUの設計思想！',
+            '💡 命令セットはCPUが理解できる命令の種類！',
+            '💡 x86-64はPCやサーバー向け！',
+            '💡 ARMはスマホやタブレット向け！',
+            '💡 x86はCISC、ARMはRISC！',
+            '💡 RISCは命令が単純で効率的！',
+            '💡 CISCは命令が複雑で高性能！',
+            '💡 AppleのMシリーズはARMベース！',
+            '💡 ムーアの法則は2年ごとにトランジスタ数が2倍に！',
+            '💡 ムーアの法則は半導体業界の成長を牽引した！',
+            '💡 今は物理的な限界で法則は鈍化している！',
+            '💡 ポスト・ムーア時代ではマルチコア化などが進む！',
+            '💡 トランジスタは原子レベルに近づいている！',
+            '💡 初期は自然空冷だけで十分だった！',
+            '💡 ヒートシンクが熱を逃がす！',
+            '💡 ヒートシンクにファンをつけて強制空冷！',
+            '💡 ヒートパイプは熱を効率よく伝える！',
+            '💡 今は水冷クーラーが主流になりつつある！',
+            '💡 AIOは手軽に使える水冷クーラー！',
+            '💡 液体窒素はオーバークロックで使う！',
+            '💡 トランジスタは電気のスイッチ！',
+            '💡 トランジスタで1と0を表現する！',
+            '💡 CPUには何十億個もトランジスタがある！',
+            '💡 トランジスタの微細化が性能向上につながる！',
+            '💡 微細化はムーアの法則の根幹！',
+            '💡 プロセスルールは製造技術の指標！',
+            '💡 プロセスルールは小さいほど高性能！',
+            '💡 昔は平らなトランジスタだった！',
+            '💡 FinFETで立体構造になった！',
+            '💡 FinFETでリーク電流が減った！',
+            '💡 3nm以下の製造にはEUVが必須！',
+            '💡 GAAFETは次世代のトランジスタ！',
+            '💡 GAAFETはゲートが360度取り囲む！',
+            '💡 GAAFETはリーク電流をさらに抑制！',
+            '💡 GAAFETは消費電力を抑えられる！',
+            '💡 GAAFETのチャネルはナノシート！',
+            '💡 FinFETの次はGAAFETの時代！',
+            '💡 RISC-Vはオープンソースのアーキテクチャ！',
+            '💡 RISC-Vはロイヤリティフリー！',
+            '💡 RISC-VはIoTや組み込みシステム向け！',
+            '💡 PowerPCはIBM、Motorola、Appleが開発！',
+            '💡 PowerPCはゲーム機にも使われた！',
+            '💡 PowerPCは高い並列処理性能が特徴！',
+            '💡 VAXは昔のミニコンピュータで使われた！',
+            '💡 MIPSやSPARCは初期のRISCアーキテクチャ！',
+            '💡 x86はIBM PC採用で標準になった！',
+            '💡 ARMはスマホ普及で一気に広まった！',
+            '💡 CPUアーキテクチャの歴史はCISCとRISCの戦い！',
+            '💡 x86とARMの二強時代にRISC-Vが挑む！',
+            '💡 ハイブリッドコアは性能と効率を両立する！',
+            '💡 CISCは複雑、RISCは単純！',
+            '💡 CISCはプログラムが短い！',
+            '💡 RISCは命令数が多くてパイプラインしやすい！',
+            '💡 CISCの頭文字はComplex（複雑）！',
+            '💡 RISCの頭文字はReduced（縮小）！',
+            '💡 CISCは万能ナイフ、RISCは専門調理器具！',
+            '💡 昔はメモリが高価でCISCが有利だった！',
+            '💡 今は高速化と省電力でRISCが有利な場面が多い！'
+        ];
+
+        const terms = {
+            "Transistor": {
+                title: "トランジスタ",
+                description: "CPUやメモリなどの半導体チップを構成する、電気信号をON/OFFする非常に小さなスイッチです。この数が多ければ多いほど、複雑な処理が可能になります。"
+            },
+            "ALU": {
+                title: "演算装置（ALU）",
+                description: "Arithmetic Logic Unitの略。CPUの内部で、足し算や引き算などの算術演算や、データの比較を行う論理演算を専門に実行する部分です。"
+            }
+        };
+
+        function initializeTermPopups() {
+            document.querySelectorAll('.term-popup').forEach(element => {
+                element.removeEventListener('click', handleTermClick);
+                element.addEventListener('click', handleTermClick);
+            });
+        }
+
+        function handleTermClick() {
+            const termKey = this.dataset.term;
+            const termInfo = terms[termKey];
+
+            if (termInfo) {
+                popupTitle.textContent = termInfo.title;
+                popupContent.textContent = termInfo.description;
+                popupWindow.style.display = 'block';
+                overlay.style.display = 'block';
+            }
+        }
+
+        function closePopup() {
+            popupWindow.style.display = 'none';
+            overlay.style.display = 'none';
+        }
+
+        function openNav() {
+            document.getElementById("mySidenav").style.width = "250px";
+        }
+
+        function closeNav() {
+            document.getElementById("mySidenav").style.width = "0";
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const tickerWrap = document.getElementById('tickerWrap');
+            const shuffledMemos = shuffleArray([...onePointMemos]);
+            shuffledMemos.forEach(memo => {
+                const span = document.createElement('span');
+                span.className = 'ticker-item';
+                span.innerHTML = memo;
+                tickerWrap.appendChild(span);
+            });
+
+            const totalWidth = tickerWrap.scrollWidth;
+            const containerWidth = tickerWrap.parentElement.offsetWidth;
+            if (totalWidth > containerWidth) {
+                const animationDuration = totalWidth / 50;
+                tickerWrap.style.animationDuration = `${animationDuration}s`;
+            } else {
+                tickerWrap.style.animation = 'none';
+                tickerWrap.style.paddingLeft = '0';
+                tickerWrap.style.justifyContent = 'center';
+                tickerWrap.style.width = '100%';
+                tickerWrap.style.textAlign = 'center';
+            }
+
+            const detailsElements = document.querySelectorAll('details');
+            detailsElements.forEach(detail => {
+                detail.addEventListener('toggle', (event) => {
+                    if (detail.open) {
+                        detailsElements.forEach(otherDetail => {
+                            if (otherDetail !== detail && otherDetail.open) {
+                                otherDetail.open = false;
+                            }
+                        });
+                    }
+                });
+            });
+
+            initializeTermPopups();
+        });
+
+        document.querySelectorAll('.sidenav a').forEach(anchor => {
+            anchor.addEventListener('click', function() {
+                closeNav();
+            });
+        });
+    </script>
+</body>
+</html>
